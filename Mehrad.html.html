@@ -1,0 +1,228 @@
+<!--
+Zenchain Mini Swap Demo with English UI and logo background
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zenchain - Mini Swap Demo</title>
+  <style>
+    :root{
+      --accent:#00ffc6;
+      --accent2:#00c8ff;
+      --muted:#d0d6de;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui;direction:ltr}
+    body{
+      background:linear-gradient(180deg,#071029 0%, #081226 100%);
+      color:#fff;
+      display:flex;align-items:center;justify-content:center;padding:24px;
+      position:relative;
+      overflow:hidden;
+    }
+    body::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:url('og-image (2).jpg') center/contain no-repeat;
+      opacity:0.12;
+      filter:blur(4px);
+      z-index:-1;
+    }
+    .container{width:100%;max-width:720px}
+    .card{background:rgba(0,0,0,0.55);border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,0.6);}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .logo{width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#012;font-size:26px;box-shadow:0 6px 18px rgba(0,255,198,0.25)}
+    h1{font-size:20px;margin:0;color:var(--accent)}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:14px}
+
+    .swap-box{display:grid;gap:12px;margin-top:10px}
+    .row{background:rgba(255,255,255,0.05);padding:12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .left{display:flex;flex-direction:column;gap:6px;flex:1}
+    .amount{font-size:20px;background:transparent;border:none;color:inherit;outline:none;width:100%}
+    .meta{display:flex;gap:8px;align-items:center}
+    select.token{padding:6px 8px;border-radius:8px;border:none;background:rgba(255,255,255,0.08);color:inherit}
+    .info{font-size:12px;color:var(--muted)}
+
+    .actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+    button.primary{background:var(--accent);border:none;padding:10px 16px;border-radius:12px;color:#012;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.15);padding:8px 14px;border-radius:12px;color:var(--muted);cursor:pointer}
+    button.primary:hover{background:var(--accent2)}
+
+    .center{text-align:center;color:var(--muted);padding:10px 0}
+
+    .balances{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .bal{background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:8px;font-size:13px}
+
+    .history{margin-top:14px}
+    .log{background:rgba(255,255,255,0.08);padding:10px;border-radius:8px;max-height:200px;overflow:auto}
+    .log-item{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.1);font-size:13px}
+
+    footer{margin-top:14px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="logo">Z</div>
+        <div>
+          <h1>Zenchain — Mini Swap Demo</h1>
+          <p class="lead">A simple demo version of token swapping — no real blockchain transactions</p>
+        </div>
+      </header>
+
+      <div class="swap-box">
+        <div class="row">
+          <div class="left">
+            <label class="info">From (Source Token)</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="from-amount" class="amount" inputmode="numeric" placeholder="0.0" />
+              <select id="from-token" class="token">
+                <option value="ZEN">ZEN</option>
+                <option value="USDC">USDC</option>
+                <option value="DAI">DAI</option>
+              </select>
+            </div>
+            <span id="from-balance" class="info">--</span>
+          </div>
+        </div>
+
+        <div style="text-align:center">
+          <button id="flip" class="ghost">⇅</button>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <label class="info">To (Destination Token)</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="to-amount" class="amount" placeholder="0.0" readonly />
+              <select id="to-token" class="token">
+                <option value="USDC">USDC</option>
+                <option value="ZEN">ZEN</option>
+                <option value="DAI">DAI</option>
+              </select>
+            </div>
+            <span id="to-balance" class="info">--</span>
+          </div>
+        </div>
+
+        <div class="center info" id="quote">Price: — | Slippage: 0.5%</div>
+
+        <div class="actions">
+          <button id="swap-btn" class="primary">Swap</button>
+          <button id="reset-bal" class="ghost">Reset Balance</button>
+          <button id="add-funds" class="ghost">Add Test Funds</button>
+        </div>
+
+        <div class="balances" id="balances"></div>
+
+        <div class="history">
+          <h3 style="margin:8px 0 6px;font-size:14px;color:var(--accent)">Transaction History</h3>
+          <div class="log" id="log"></div>
+        </div>
+
+        <footer>
+          <div>This is only a demo — no real transaction will occur</div>
+          <div style="color:var(--accent)">Zenchain Mini Swap</div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRICES = { ZEN: 2.5, USDC: 1.0, DAI: 1.0 };
+    const DEFAULT_BALANCES = { ZEN: 100, USDC: 500, DAI: 200 };
+    const SLIPPAGE_PERCENT = 0.5;
+
+    const $ = id => document.getElementById(id);
+    function loadBalances() { return JSON.parse(localStorage.getItem('zen_balances')) || {...DEFAULT_BALANCES}; }
+    function saveBalances(b) { localStorage.setItem('zen_balances', JSON.stringify(b)); }
+    function loadHistory() { return JSON.parse(localStorage.getItem('zen_history')) || []; }
+    function saveHistory(h) { localStorage.setItem('zen_history', JSON.stringify(h)); }
+
+    let balances = loadBalances();
+    let history = loadHistory();
+
+    function renderBalances() {
+      const wrap = $('balances');
+      wrap.innerHTML = '';
+      for(const t in balances){
+        const el = document.createElement('div');
+        el.className='bal';
+        el.textContent=`${t}: ${balances[t].toFixed(2)}`;
+        wrap.appendChild(el);
+      }
+      $('from-balance').textContent = `Balance: ${balances[$('from-token').value].toFixed(2)}`;
+      $('to-balance').textContent = `Balance: ${balances[$('to-token').value].toFixed(2)}`;
+    }
+
+    function renderHistory(){
+      const log = $('log');
+      log.innerHTML='';
+      if(history.length===0){ log.innerHTML='<div class="log-item">No transactions recorded</div>'; return }
+      for(const h of history.slice().reverse()){
+        const item=document.createElement('div');
+        item.className='log-item';
+        item.innerHTML=`<strong style="color:var(--accent)">${h.type}</strong> — ${h.fromAmt} ${h.from} ⇢ ${h.toAmt} ${h.to} <div style="font-size:11px;color:var(--muted)">${new Date(h.time).toLocaleString()}</div>`;
+        log.appendChild(item);
+      }
+    }
+
+    function getQuote(from,to,amt){
+      if(!amt) return {toAmount:0,rate:0};
+      const usd=amt*PRICES[from];
+      const ideal=usd/PRICES[to];
+      const sl=SLIPPAGE_PERCENT/100;
+      const toAmt=ideal*(1-sl);
+      return {toAmount:toAmt,rate:toAmt/amt};
+    }
+
+    function updateQuote(){
+      const from=$('from-token').value;
+      const to=$('to-token').value;
+      const amt=parseFloat($('from-amount').value)||0;
+      if(from===to){ $('quote').textContent='Source and destination tokens must be different'; $('to-amount').value=''; renderBalances(); return; }
+      const q=getQuote(from,to,amt);
+      $('to-amount').value=q.toAmount? q.toAmount.toFixed(6):'';
+      $('quote').textContent=`Price: 1 ${from} ≈ ${(PRICES[from]/PRICES[to]).toFixed(3)} ${to} | Slippage: ${SLIPPAGE_PERCENT}%`;
+      renderBalances();
+    }
+
+    $('swap-btn').addEventListener('click',()=>{
+      const from=$('from-token').value;
+      const to=$('to-token').value;
+      const amt=parseFloat($('from-amount').value);
+      if(!amt||amt<=0){alert('Invalid amount');return}
+      if(from===to){alert('Tokens must be different');return}
+      if(balances[from]<amt){alert('Insufficient balance');return}
+      const q=getQuote(from,to,amt);
+      balances[from]-=amt;
+      balances[to]+=q.toAmount;
+      saveBalances(balances);
+      const tx={type:'Swap',from,to,fromAmt:amt.toFixed(3),toAmt:q.toAmount.toFixed(3),time:Date.now()};
+      history.push(tx); saveHistory(history);
+      renderHistory(); updateQuote();
+      $('swap-btn').textContent='✔ Done';
+      setTimeout(()=>$('swap-btn').textContent='Swap',1200);
+    });
+
+    $('flip').addEventListener('click',()=>{
+      const a=$('from-token').value; $('from-token').value=$('to-token').value; $('to-token').value=a;
+      const fa=$('from-amount').value; $('from-amount').value=$('to-amount').value; $('to-amount').value=fa;
+      updateQuote();
+    });
+
+    $('from-amount').addEventListener('input',updateQuote);
+    $('from-token').addEventListener('change',updateQuote);
+    $('to-token').addEventListener('change',updateQuote);
+
+    $('reset-bal').addEventListener('click',()=>{if(confirm('Reset balances?')){balances={...DEFAULT_BALANCES};saveBalances(balances);renderBalances();}});
+    $('add-funds').addEventListener('click',()=>{balances.ZEN+=50;balances.USDC+=100;saveBalances(balances);renderBalances();});
+
+    renderBalances(); renderHistory(); updateQuote();
+  </script>
+</body>
+</html>
